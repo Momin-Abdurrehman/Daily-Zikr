@@ -8,7 +8,10 @@
     "description": "Track your daily Islamic remembrances with authentic duas from Hisnul Muslim. Morning and evening adhkar made simple.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
-    "categories": ["lifestyle", "education"],
+    "categories": [
+        "lifestyle",
+        "education"
+    ],
     "icons": [
         {
             "src": "icons/Icon-144.png?v=2",
@@ -42,6 +45,17 @@
             "sizes": "180x180",
             "type": "image/png",
             "purpose": "any"
+        }
+    ],
+    "id": "./?v=2",
+    "shortcuts": [
+        {
+            "name": "Morning Adhkar",
+            "url": "./#/morning"
+        },
+        {
+            "name": "Evening Adhkar",
+            "url": "./#/evening"
         }
     ]
 }

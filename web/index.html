@@ -47,6 +47,60 @@
   </style>
 </head>
 <body>
+  <script>
+    // Listen before Flutter starts so an early install offer is available on tap.
+    (() => {
+      let offer;
+      let installed = false;
+      let notify = () => {};
+      const standalone = matchMedia('(display-mode: standalone)');
+      const agent = navigator.userAgent;
+      const ios = /iPad|iPhone|iPod/.test(agent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const storedKey = 'daily-zikr-install-dismissed';
+      let dismissed = false;
+      try { dismissed = localStorage.getItem(storedKey) === '1'; } catch {}
+
+      function mode() {
+        if (installed || standalone.matches || navigator.standalone) return '';
+        if (offer) return 'prompt';
+        if (ios && /Safari\//.test(agent) && !/CriOS|FxiOS|EdgiOS/.test(agent)) return 'ios';
+        if (!ios && /Edg\//.test(agent)) return 'edge';
+        if (!ios && /Chrome\//.test(agent) && !/OPR|SamsungBrowser/.test(agent)) {
+          return /Android/.test(agent) ? 'android' : 'chrome';
+        }
+        if (/Macintosh/.test(agent) && /Version\/(\d+)/.test(agent) &&
+            Number(agent.match(/Version\/(\d+)/)[1]) >= 17 && /Safari/.test(agent)) return 'mac';
+        return '';
+      }
+
+      window.dailyZikrInstall = {
+        mode, dismissed: () => dismissed,
+        subscribe(callback) { notify = callback; },
+        dismiss() {
+          dismissed = true;
+          try { localStorage.setItem(storedKey, '1'); } catch {}
+          notify();
+        },
+        async prompt() {
+          const event = offer;
+          if (!event) return;
+          offer = null;
+          try {
+            await event.prompt();
+            if ((await event.userChoice).outcome === 'accepted') installed = true;
+          } finally { notify(); }
+        }
+      };
+      addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        offer = event;
+        notify();
+      });
+      addEventListener('appinstalled', () => { installed = true; offer = null; notify(); });
+      standalone.addEventListener('change', () => notify());
+    })();
+  </script>
   <script src="flutter_bootstrap.js?v=3" async></script>
   <script>
     window.getNotificationStatus = () =>

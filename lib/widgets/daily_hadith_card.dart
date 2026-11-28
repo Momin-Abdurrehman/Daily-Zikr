@@ -1,3 +1,4 @@
+import '../core/browser_features.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -96,6 +97,16 @@ class _Passage extends StatefulWidget {
 }
 
 class _PassageState extends State<_Passage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+        markTiming('hadees-frame');
+      }
+    });
+  }
+
   bool expanded = false;
   static const previewLines = 2;
 

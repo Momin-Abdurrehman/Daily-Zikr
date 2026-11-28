@@ -1,3 +1,4 @@
+import '../core/browser_features.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/theme.dart';
@@ -27,6 +28,17 @@ class DhikrCard extends StatefulWidget {
 }
 
 class _DhikrCardState extends State<DhikrCard> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.index != 0) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+        markTiming('first-dua-frame');
+      }
+    });
+  }
+
   bool _showFazail = false;
 
   @override

@@ -6,6 +6,7 @@ import 'providers/adhkar_provider.dart';
 import 'providers/hadith_provider.dart';
 import 'providers/settings_provider.dart';
 import 'screens/home_screen.dart';
+import 'screens/adhkar_list_screen.dart';
 import 'services/notification_service.dart';
 
 void main() async {
@@ -39,6 +40,10 @@ class DailyZikrApp extends StatelessWidget {
             darkTheme: AppTheme.darkTheme,
             themeMode: settingsProvider.materialThemeMode,
             home: const HomeScreen(),
+            routes: {
+              '/morning': (_) => const AdhkarListScreen(isMorning: true),
+              '/evening': (_) => const AdhkarListScreen(isMorning: false),
+            },
           );
         },
       ),

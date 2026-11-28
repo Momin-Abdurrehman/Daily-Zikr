@@ -1,3 +1,4 @@
+import '../widgets/install_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/theme.dart';
@@ -23,6 +24,7 @@ class SettingsScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
+                  const InstallTile(inSettings: true),
                   // Theme Section
                   _buildSectionHeader('Appearance', textColor),
                   Card(

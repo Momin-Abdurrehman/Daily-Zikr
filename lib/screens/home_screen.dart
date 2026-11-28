@@ -6,7 +6,8 @@ import '../core/theme.dart';
 import '../providers/adhkar_provider.dart';
 import '../providers/settings_provider.dart';
 import '../widgets/daily_hadith_card.dart';
-import 'adhkar_list_screen.dart';
+import '../core/browser_features.dart';
+import '../widgets/install_tile.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -152,15 +153,17 @@ class HomeScreen extends StatelessWidget {
                             : progress.eveningCompleted)
                         ? const Icon(Icons.check, semanticLabel: 'Completed')
                         : const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => AdhkarListScreen(isMorning: morning),
-                      ),
-                    ),
+                    onTap: () {
+                      markTiming('session-tap');
+                      Navigator.pushNamed(
+                        context,
+                        morning ? '/morning' : '/evening',
+                      );
+                    },
                   ),
                   const Divider(),
                 ],
+                const InstallTile(),
                 if (progress.streak > 0)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
