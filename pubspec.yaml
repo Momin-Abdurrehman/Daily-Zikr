@@ -1,7 +1,7 @@
 name: daily_zikr
 description: "Morning & Evening Adhkar App - Track your daily remembrances"
 publish_to: 'none'
-version: 1.2.0+3
+version: 2.0.1+4
 
 environment:
   sdk: ^3.10.7
@@ -36,8 +36,19 @@ flutter:
 
   assets:
     - assets/data/
+    - assets/brand/tasbih.png
+    - assets/fonts/Roboto-LICENSE.txt
+    - assets/fonts/SourceSerif4-LICENSE.txt
 
   fonts:
+    - family: SourceSerif4
+      fonts:
+        - asset: assets/fonts/SourceSerif4-400.ttf
+        - asset: assets/fonts/SourceSerif4-600.ttf
+          weight: 600
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
     - family: NotoNastaliqUrdu
       fonts:
         - asset: assets/fonts/NotoNastaliqUrdu-Regular.ttf

@@ -1,6 +1,8 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/theme.dart';
+import '../models/hadith.dart';
 import '../providers/hadith_provider.dart';
 import '../providers/settings_provider.dart';
 
@@ -9,155 +11,252 @@ class DailyHadithCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final arabicFont = context.watch<SettingsProvider>().arabicFontFamily;
-
-    return Consumer<HadithProvider>(
-      builder: (context, hadithProvider, child) {
-        if (!hadithProvider.isLoaded || hadithProvider.todaysHadith == null) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Container(
-              height: 200,
-              decoration: BoxDecoration(
-                color: isDark ? AppTheme.darkCard : Colors.white,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Center(
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppTheme.accentGold,
+    final hadith = context.watch<HadithProvider>().todaysHadith;
+    final font = context.watch<SettingsProvider>().arabicFontFamily;
+    final colors = Theme.of(context).colorScheme;
+    final wide = MediaQuery.sizeOf(context).width >= 700;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final border = dark ? colors.outlineVariant : const Color(0xffd6cec1);
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: dark ? colors.surfaceContainerLow : const Color(0xfffbf8f3),
+        border: Border.all(color: border),
+        borderRadius: BorderRadius.circular(wide ? 24 : 18),
+      ),
+      child: CustomPaint(
+        painter: _CornerPattern(border),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: wide ? 48 : 20,
+            vertical: wide ? 30 : 24,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  'Hadees of the Day',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'SourceSerif4',
+                    fontSize: wide ? 41 : 31,
+                    fontWeight: FontWeight.w600,
+                    height: 1.12,
+                    letterSpacing: -1.5,
+                    color: colors.primary,
+                  ),
                 ),
               ),
-            ),
-          );
-        }
-
-        final hadith = hadithProvider.todaysHadith!;
-
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDark
-                    ? [AppTheme.darkCard, AppTheme.darkSurface]
-                    : [Colors.white, AppTheme.cream],
-              ),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: AppTheme.accentGold.withValues(alpha: 0.3),
-                width: 1.5,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppTheme.accentGold.withValues(alpha: isDark ? 0.05 : 0.1),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Header
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.auto_stories,
-                        color: AppTheme.accentGold,
-                        size: 18,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Hadith of the Day',
-                        style: AppTheme.englishStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.accentGold,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-
-                  // Arabic text
-                  Directionality(
-                    textDirection: TextDirection.rtl,
-                    child: Text(
-                      hadith.arabicText,
-                      style: AppTheme.arabicStyle(
-                        fontSize: 22,
-                        color: isDark ? Colors.white : Colors.black87,
-                        fontFamily: arabicFont,
-                      ),
-                      textAlign: TextAlign.center,
+                  const SizedBox(width: 42, child: Divider()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Icon(
+                      Icons.menu_book_rounded,
+                      size: 19,
+                      color: colors.primary,
                     ),
                   ),
-
-                  const SizedBox(height: 16),
-                  Divider(
-                    color: AppTheme.accentGold.withValues(alpha: 0.3),
-                    thickness: 0.5,
-                  ),
-                  const SizedBox(height: 16),
-
-                  // English translation
-                  Text(
-                    hadith.englishTranslation,
-                    style: AppTheme.englishStyle(
-                      fontSize: 15,
-                      color: isDark ? Colors.grey[300] : Colors.grey[700],
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-
-                  if (hadith.narrator.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      hadith.narrator,
-                      style: AppTheme.englishStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: isDark ? Colors.grey[500] : Colors.grey[500],
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-
-                  const SizedBox(height: 16),
-
-                  // Reference badge
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryGreen.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      hadith.reference,
-                      style: AppTheme.englishStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: isDark
-                            ? AppTheme.lightGreen
-                            : AppTheme.primaryGreen,
-                      ),
-                    ),
-                  ),
+                  const SizedBox(width: 42, child: Divider()),
                 ],
               ),
-            ),
+              if (hadith != null)
+                _Passage(
+                  key: ValueKey(hadith.id),
+                  hadith: hadith,
+                  font: font,
+                  wide: wide,
+                ),
+            ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Passage extends StatefulWidget {
+  const _Passage({
+    super.key,
+    required this.hadith,
+    required this.font,
+    required this.wide,
+  });
+  final Hadith hadith;
+  final String font;
+  final bool wide;
+
+  @override
+  State<_Passage> createState() => _PassageState();
+}
+
+class _PassageState extends State<_Passage> {
+  bool expanded = false;
+  static const previewLines = 2;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final hadith = widget.hadith;
+    final base = DefaultTextStyle.of(context).style;
+    final arabic = base.merge(
+      AppTheme.arabicStyle(
+        fontFamily: widget.font,
+        fontSize: widget.wide ? 41 : 30,
+        color: colors.primary,
+      ),
+    );
+    final english = base.merge(
+      TextStyle(
+        fontFamily: 'SourceSerif4',
+        height: 1.45,
+        fontSize: widget.wide ? 23 : 18,
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        bool overflows(String text, TextStyle style, TextDirection direction) {
+          final painter = TextPainter(
+            text: TextSpan(text: text, style: style),
+            textDirection: direction,
+            textScaler: MediaQuery.textScalerOf(context),
+            maxLines: previewLines,
+            ellipsis: '…',
+          )..layout(maxWidth: constraints.maxWidth);
+          final result = painter.didExceedMaxLines;
+          painter.dispose();
+          return result;
+        }
+
+        final long =
+            overflows(hadith.arabicText, arabic, TextDirection.rtl) ||
+            overflows(hadith.englishTranslation, english, TextDirection.ltr);
+        final collapsed = long && !expanded;
+        final lines = collapsed ? previewLines : null;
+        final overflow = collapsed
+            ? TextOverflow.ellipsis
+            : TextOverflow.visible;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 18),
+              child: Text(
+                hadith.arabicText,
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.center,
+                style: arabic,
+                maxLines: lines,
+                overflow: overflow,
+              ),
+            ),
+            Text(
+              hadith.englishTranslation,
+              textAlign: TextAlign.center,
+              style: english,
+              maxLines: lines,
+              overflow: overflow,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              [
+                hadith.narrator,
+                hadith.reference,
+              ].where((s) => s.isNotEmpty).join(' · '),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+            if (long)
+              Center(
+                child: Semantics(
+                  expanded: expanded,
+                  child: TextButton.icon(
+                    onPressed: () => setState(() => expanded = !expanded),
+                    icon: Icon(
+                      expanded ? Icons.expand_less : Icons.expand_more,
+                    ),
+                    label: Text(expanded ? 'Show less' : 'Read full Hadees'),
+                  ),
+                ),
+              ),
+          ],
         );
       },
     );
   }
+}
+
+/// Interlocking eight-point rosettes fade into the paper at both upper corners.
+class _CornerPattern extends CustomPainter {
+  const _CornerPattern(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final extent = math.min(195.0, size.width * .25);
+    for (final mirror in [false, true]) {
+      canvas.save();
+      if (mirror) {
+        canvas.translate(size.width, 0);
+        canvas.scale(-1, 1);
+      }
+      canvas.scale(extent / 180);
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..shader =
+            RadialGradient(
+              colors: [
+                color.withValues(alpha: .85),
+                color.withValues(alpha: .40),
+                color.withValues(alpha: 0),
+              ],
+              stops: const [0, .54, 1],
+            ).createShader(
+              Rect.fromCircle(center: const Offset(20, 14), radius: 165),
+            );
+      for (int row = -1; row < 4; row++) {
+        for (int col = -1; col < 4; col++) {
+          final center = Offset(34 + col * 63.0, 28 + row * 63.0);
+          final star = Path();
+          for (int i = 0; i < 16; i++) {
+            final angle = i * math.pi / 8;
+            final radius = i.isEven ? 31.5 : 17.0;
+            final point =
+                center + Offset(math.cos(angle), math.sin(angle)) * radius;
+            if (i == 0) {
+              star.moveTo(point.dx, point.dy);
+            } else {
+              star.lineTo(point.dx, point.dy);
+            }
+          }
+          canvas.drawPath(star..close(), paint);
+          canvas.drawRect(
+            Rect.fromCenter(center: center, width: 44.5, height: 44.5),
+            paint,
+          );
+          final diamond = Path()
+            ..addPolygon([
+              center + const Offset(0, -31.5),
+              center + const Offset(31.5, 0),
+              center + const Offset(0, 31.5),
+              center + const Offset(-31.5, 0),
+            ], true);
+          canvas.drawPath(diamond, paint);
+        }
+      }
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CornerPattern oldDelegate) => oldDelegate.color != color;
 }

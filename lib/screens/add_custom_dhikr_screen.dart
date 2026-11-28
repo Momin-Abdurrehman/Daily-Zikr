@@ -69,11 +69,13 @@ class _AddCustomDhikrScreenState extends State<AddCustomDhikrScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.isMorning ? 'Add Morning Supplication' : 'Add Evening Supplication',
+          widget.isMorning
+              ? 'Add Morning Supplication'
+              : 'Add Evening Supplication',
           style: AppTheme.englishStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         leading: IconButton(
@@ -87,109 +89,137 @@ class _AddCustomDhikrScreenState extends State<AddCustomDhikrScreen> {
                 ? const SizedBox(
                     width: 20,
                     height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
                   )
                 : Text(
                     'Save',
                     style: AppTheme.englishStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Info banner
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppTheme.accentGold.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.accentGold.withValues(alpha: 0.3)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.info_outline, color: AppTheme.accentGold, size: 20),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Only the Arabic text is required. Other fields are optional.',
-                        style: AppTheme.englishStyle(fontSize: 13, color: AppTheme.accentGold),
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Info banner
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: AppTheme.accentGold.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppTheme.accentGold.withValues(alpha: 0.3),
                       ),
                     ),
-                  ],
-                ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.info_outline,
+                          color: AppTheme.accentGold,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'A title and Arabic text are required.',
+                            style: AppTheme.englishStyle(
+                              fontSize: 13,
+                              color: AppTheme.accentGold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  _buildLabel('Title *'),
+                  const SizedBox(height: 8),
+                  _buildTextField(
+                    controller: _titleController,
+                    hint: 'e.g. Morning Protection Dua',
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'Title is required'
+                        : null,
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  _buildLabel('Arabic Text *'),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _arabicController,
+                    maxLines: 4,
+                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.right,
+                    style: AppTheme.arabicStyle(
+                      fontSize: 22,
+                      color: isDark ? Colors.white : Colors.black87,
+                    ),
+                    decoration: _inputDecoration(
+                      hint: 'اكتب النص العربي هنا',
+                      isDark: isDark,
+                    ),
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'Arabic text is required'
+                        : null,
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  _buildLabel('Transliteration', optional: true),
+                  const SizedBox(height: 8),
+                  _buildTextField(
+                    controller: _transliterationController,
+                    hint: 'e.g. Bismillahir rahmanir raheem...',
+                    maxLines: 2,
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  _buildLabel('English Translation', optional: true),
+                  const SizedBox(height: 8),
+                  _buildTextField(
+                    controller: _translationController,
+                    hint: 'e.g. In the name of Allah, the most gracious...',
+                    maxLines: 3,
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  _buildLabel('Reference / Source', optional: true),
+                  const SizedBox(height: 8),
+                  _buildTextField(
+                    controller: _referenceController,
+                    hint: 'e.g. Sahih Bukhari 6306',
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  _buildLabel('Daily Repetitions'),
+                  const SizedBox(height: 12),
+                  _buildRepetitionsSelector(isDark, subtitleColor),
+
+                  const SizedBox(height: 40),
+                ],
               ),
-
-              const SizedBox(height: 24),
-
-              _buildLabel('Title *'),
-              const SizedBox(height: 8),
-              _buildTextField(
-                controller: _titleController,
-                hint: 'e.g. Morning Protection Dua',
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Title is required' : null,
-              ),
-
-              const SizedBox(height: 20),
-
-              _buildLabel('Arabic Text *'),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _arabicController,
-                maxLines: 4,
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.right,
-                style: AppTheme.arabicStyle(fontSize: 22, color: isDark ? Colors.white : Colors.black87),
-                decoration: _inputDecoration(hint: 'اكتب النص العربي هنا', isDark: isDark),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Arabic text is required' : null,
-              ),
-
-              const SizedBox(height: 20),
-
-              _buildLabel('Transliteration', optional: true),
-              const SizedBox(height: 8),
-              _buildTextField(
-                controller: _transliterationController,
-                hint: 'e.g. Bismillahir rahmanir raheem...',
-                maxLines: 2,
-              ),
-
-              const SizedBox(height: 20),
-
-              _buildLabel('English Translation', optional: true),
-              const SizedBox(height: 8),
-              _buildTextField(
-                controller: _translationController,
-                hint: 'e.g. In the name of Allah, the most gracious...',
-                maxLines: 3,
-              ),
-
-              const SizedBox(height: 20),
-
-              _buildLabel('Reference / Source', optional: true),
-              const SizedBox(height: 8),
-              _buildTextField(
-                controller: _referenceController,
-                hint: 'e.g. Sahih Bukhari 6306',
-              ),
-
-              const SizedBox(height: 24),
-
-              _buildLabel('Daily Repetitions'),
-              const SizedBox(height: 12),
-              _buildRepetitionsSelector(isDark, subtitleColor),
-
-              const SizedBox(height: 40),
-            ],
+            ),
           ),
         ),
       ),
@@ -220,7 +250,10 @@ class _AddCustomDhikrScreenState extends State<AddCustomDhikrScreen> {
     );
   }
 
-  InputDecoration _inputDecoration({required String hint, required bool isDark}) {
+  InputDecoration _inputDecoration({
+    required String hint,
+    required bool isDark,
+  }) {
     return InputDecoration(
       hintText: hint,
       hintStyle: AppTheme.englishStyle(

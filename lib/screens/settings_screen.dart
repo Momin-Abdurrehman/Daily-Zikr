@@ -14,302 +14,325 @@ class SettingsScreen extends StatelessWidget {
     final subtitleColor = isDark ? Colors.grey[400] : Colors.grey[600];
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Settings'),
-      ),
+      appBar: AppBar(title: const Text('Settings')),
       body: Consumer2<SettingsProvider, AdhkarProvider>(
         builder: (context, settingsProvider, adhkarProvider, child) {
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              // Theme Section
-              _buildSectionHeader('Appearance', textColor),
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: Icon(
-                        Icons.brightness_6_outlined,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      title: Text(
-                        'Theme',
-                        style: AppTheme.englishStyle(
-                          fontSize: 16,
-                          color: textColor,
-                        ),
-                      ),
-                      subtitle: Text(
-                        _getThemeModeName(settingsProvider.themeMode),
-                        style: AppTheme.englishStyle(
-                          fontSize: 14,
-                          color: subtitleColor,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.arrow_forward_ios, size: 18),
-                      onTap: () => _showThemeDialog(context, settingsProvider),
-                    ),
-                    const Divider(height: 1),
-                    SwitchListTile(
-                      secondary: Icon(
-                        Icons.translate,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      title: Text(
-                        'Show Transliteration',
-                        style: AppTheme.englishStyle(
-                          fontSize: 16,
-                          color: textColor,
-                        ),
-                      ),
-                      subtitle: Text(
-                        'Display pronunciation guide below Arabic text',
-                        style: AppTheme.englishStyle(
-                          fontSize: 14,
-                          color: subtitleColor,
-                        ),
-                      ),
-                      value: settingsProvider.transliterationEnabled,
-                      onChanged: (value) {
-                        settingsProvider.setTransliterationEnabled(value);
-                      },
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: Icon(
-                        Icons.font_download_outlined,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      title: Text(
-                        'Arabic Font Style',
-                        style: AppTheme.englishStyle(
-                          fontSize: 16,
-                          color: textColor,
-                        ),
-                      ),
-                      subtitle: Text(
-                        _getArabicFontStyleName(settingsProvider.arabicFontStyle),
-                        style: AppTheme.englishStyle(
-                          fontSize: 14,
-                          color: subtitleColor,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.arrow_forward_ios, size: 18),
-                      onTap: () => _showArabicFontDialog(context, settingsProvider),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // Notifications Section
-              _buildSectionHeader('Notifications', textColor),
-              Card(
-                child: Column(
-                  children: [
-                    SwitchListTile(
-                      secondary: Icon(
-                        Icons.notifications_outlined,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      title: Text(
-                        'Enable Notifications',
-                        style: AppTheme.englishStyle(
-                          fontSize: 16,
-                          color: textColor,
-                        ),
-                      ),
-                      subtitle: Text(
-                        'Get reminded to read your adhkar',
-                        style: AppTheme.englishStyle(
-                          fontSize: 14,
-                          color: subtitleColor,
-                        ),
-                      ),
-                      value: settingsProvider.notificationsEnabled,
-                      onChanged: (value) {
-                        settingsProvider.setNotificationsEnabled(value);
-                      },
-                    ),
-                    if (settingsProvider.notificationsEnabled) ...[
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: Icon(
-                          Icons.wb_sunny_outlined,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                        title: Text(
-                          'Morning Reminder',
-                          style: AppTheme.englishStyle(
-                            fontSize: 16,
-                            color: textColor,
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  // Theme Section
+                  _buildSectionHeader('Appearance', textColor),
+                  Card(
+                    child: Column(
+                      children: [
+                        ListTile(
+                          leading: Icon(
+                            Icons.brightness_6_outlined,
+                            color: Theme.of(context).colorScheme.primary,
                           ),
-                        ),
-                        subtitle: Text(
-                          _formatTime(settingsProvider.morningNotificationTime),
-                          style: AppTheme.englishStyle(
-                            fontSize: 14,
-                            color: subtitleColor,
+                          title: Text(
+                            'Theme',
+                            style: AppTheme.englishStyle(
+                              fontSize: 16,
+                              color: textColor,
+                            ),
                           ),
-                        ),
-                        trailing: const Icon(Icons.arrow_forward_ios, size: 18),
-                        onTap: () => _pickTime(
-                          context,
-                          settingsProvider.morningNotificationTime,
-                          (time) => settingsProvider.setMorningNotificationTime(time),
-                        ),
-                      ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: Icon(
-                          Icons.nightlight_outlined,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                        title: Text(
-                          'Evening Reminder',
-                          style: AppTheme.englishStyle(
-                            fontSize: 16,
-                            color: textColor,
+                          subtitle: Text(
+                            _getThemeModeName(settingsProvider.themeMode),
+                            style: AppTheme.englishStyle(
+                              fontSize: 14,
+                              color: subtitleColor,
+                            ),
                           ),
-                        ),
-                        subtitle: Text(
-                          _formatTime(settingsProvider.eveningNotificationTime),
-                          style: AppTheme.englishStyle(
-                            fontSize: 14,
-                            color: subtitleColor,
+                          trailing: const Icon(
+                            Icons.arrow_forward_ios,
+                            size: 18,
                           ),
+                          onTap: () =>
+                              _showThemeDialog(context, settingsProvider),
                         ),
-                        trailing: const Icon(Icons.arrow_forward_ios, size: 18),
-                        onTap: () => _pickTime(
-                          context,
-                          settingsProvider.eveningNotificationTime,
-                          (time) => settingsProvider.setEveningNotificationTime(time),
+                        const Divider(height: 1),
+                        SwitchListTile(
+                          secondary: Icon(
+                            Icons.translate,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          title: Text(
+                            'Show Transliteration',
+                            style: AppTheme.englishStyle(
+                              fontSize: 16,
+                              color: textColor,
+                            ),
+                          ),
+                          subtitle: Text(
+                            'Display pronunciation guide below Arabic text',
+                            style: AppTheme.englishStyle(
+                              fontSize: 14,
+                              color: subtitleColor,
+                            ),
+                          ),
+                          value: settingsProvider.transliterationEnabled,
+                          onChanged: (value) {
+                            settingsProvider.setTransliterationEnabled(value);
+                          },
                         ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: Icon(
+                            Icons.font_download_outlined,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          title: Text(
+                            'Arabic Font Style',
+                            style: AppTheme.englishStyle(
+                              fontSize: 16,
+                              color: textColor,
+                            ),
+                          ),
+                          subtitle: Text(
+                            _getArabicFontStyleName(
+                              settingsProvider.arabicFontStyle,
+                            ),
+                            style: AppTheme.englishStyle(
+                              fontSize: 14,
+                              color: subtitleColor,
+                            ),
+                          ),
+                          trailing: const Icon(
+                            Icons.arrow_forward_ios,
+                            size: 18,
+                          ),
+                          onTap: () =>
+                              _showArabicFontDialog(context, settingsProvider),
+                        ),
+                      ],
+                    ),
+                  ),
 
-              const SizedBox(height: 24),
+                  const SizedBox(height: 24),
 
-              // Progress Section
-              _buildSectionHeader('Progress', textColor),
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: Icon(
-                        Icons.local_fire_department,
-                        color: AppTheme.accentGold,
-                      ),
-                      title: Text(
-                        'Current Streak',
-                        style: AppTheme.englishStyle(
-                          fontSize: 16,
-                          color: textColor,
+                  // Notifications Section
+                  _buildSectionHeader('Notifications', textColor),
+                  Card(
+                    child: Column(
+                      children: [
+                        SwitchListTile(
+                          secondary: Icon(
+                            Icons.notifications_outlined,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          title: Text(
+                            'Enable Notifications',
+                            style: AppTheme.englishStyle(
+                              fontSize: 16,
+                              color: textColor,
+                            ),
+                          ),
+                          subtitle: Text(
+                            'Get reminded to read your adhkar',
+                            style: AppTheme.englishStyle(
+                              fontSize: 14,
+                              color: subtitleColor,
+                            ),
+                          ),
+                          value: settingsProvider.notificationsEnabled,
+                          onChanged: (value) {
+                            settingsProvider.setNotificationsEnabled(value);
+                          },
                         ),
-                      ),
-                      trailing: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppTheme.accentGold.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          '${adhkarProvider.streak} days',
-                          style: AppTheme.englishStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
+                        if (settingsProvider.notificationsEnabled) ...[
+                          const Divider(height: 1),
+                          ListTile(
+                            leading: Icon(
+                              Icons.wb_sunny_outlined,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                            title: Text(
+                              'Morning Reminder',
+                              style: AppTheme.englishStyle(
+                                fontSize: 16,
+                                color: textColor,
+                              ),
+                            ),
+                            subtitle: Text(
+                              _formatTime(
+                                settingsProvider.morningNotificationTime,
+                              ),
+                              style: AppTheme.englishStyle(
+                                fontSize: 14,
+                                color: subtitleColor,
+                              ),
+                            ),
+                            trailing: const Icon(
+                              Icons.arrow_forward_ios,
+                              size: 18,
+                            ),
+                            onTap: () => _pickTime(
+                              context,
+                              settingsProvider.morningNotificationTime,
+                              (time) => settingsProvider
+                                  .setMorningNotificationTime(time),
+                            ),
+                          ),
+                          const Divider(height: 1),
+                          ListTile(
+                            leading: Icon(
+                              Icons.nightlight_outlined,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                            title: Text(
+                              'Evening Reminder',
+                              style: AppTheme.englishStyle(
+                                fontSize: 16,
+                                color: textColor,
+                              ),
+                            ),
+                            subtitle: Text(
+                              _formatTime(
+                                settingsProvider.eveningNotificationTime,
+                              ),
+                              style: AppTheme.englishStyle(
+                                fontSize: 14,
+                                color: subtitleColor,
+                              ),
+                            ),
+                            trailing: const Icon(
+                              Icons.arrow_forward_ios,
+                              size: 18,
+                            ),
+                            onTap: () => _pickTime(
+                              context,
+                              settingsProvider.eveningNotificationTime,
+                              (time) => settingsProvider
+                                  .setEveningNotificationTime(time),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Progress Section
+                  _buildSectionHeader('Progress', textColor),
+                  Card(
+                    child: Column(
+                      children: [
+                        ListTile(
+                          leading: Icon(
+                            Icons.local_fire_department,
                             color: AppTheme.accentGold,
                           ),
+                          title: Text(
+                            'Current Streak',
+                            style: AppTheme.englishStyle(
+                              fontSize: 16,
+                              color: textColor,
+                            ),
+                          ),
+                          trailing: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppTheme.accentGold.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              '${adhkarProvider.streak} days',
+                              style: AppTheme.englishStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: AppTheme.accentGold,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: Icon(Icons.refresh, color: Colors.red[400]),
+                          title: Text(
+                            'Reset Progress',
+                            style: AppTheme.englishStyle(
+                              fontSize: 16,
+                              color: Colors.red[400],
+                            ),
+                          ),
+                          subtitle: Text(
+                            'Clear all completion data and streak',
+                            style: AppTheme.englishStyle(
+                              fontSize: 14,
+                              color: subtitleColor,
+                            ),
+                          ),
+                          onTap: () =>
+                              _showResetDialog(context, adhkarProvider),
+                        ),
+                      ],
                     ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: Icon(
-                        Icons.refresh,
-                        color: Colors.red[400],
-                      ),
-                      title: Text(
-                        'Reset Progress',
-                        style: AppTheme.englishStyle(
-                          fontSize: 16,
-                          color: Colors.red[400],
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // About Section
+                  _buildSectionHeader('About', textColor),
+                  Card(
+                    child: Column(
+                      children: [
+                        ListTile(
+                          leading: Icon(
+                            Icons.info_outline,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          title: Text(
+                            'Daily Zikr',
+                            style: AppTheme.englishStyle(
+                              fontSize: 16,
+                              color: textColor,
+                            ),
+                          ),
+                          subtitle: Text(
+                            'Version 2.0.1',
+                            style: AppTheme.englishStyle(
+                              fontSize: 14,
+                              color: subtitleColor,
+                            ),
+                          ),
                         ),
-                      ),
-                      subtitle: Text(
-                        'Clear all completion data and streak',
-                        style: AppTheme.englishStyle(
-                          fontSize: 14,
-                          color: subtitleColor,
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: Icon(
+                            Icons.book_outlined,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          title: Text(
+                            'Sources',
+                            style: AppTheme.englishStyle(
+                              fontSize: 16,
+                              color: textColor,
+                            ),
+                          ),
+                          subtitle: Text(
+                            'Hisnul Muslim, Sahih Bukhari, Sahih Muslim',
+                            style: AppTheme.englishStyle(
+                              fontSize: 14,
+                              color: subtitleColor,
+                            ),
+                          ),
                         ),
-                      ),
-                      onTap: () => _showResetDialog(context, adhkarProvider),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+
+                  const SizedBox(height: 40),
+                ],
               ),
-
-              const SizedBox(height: 24),
-
-              // About Section
-              _buildSectionHeader('About', textColor),
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: Icon(
-                        Icons.info_outline,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      title: Text(
-                        'Daily Zikr',
-                        style: AppTheme.englishStyle(
-                          fontSize: 16,
-                          color: textColor,
-                        ),
-                      ),
-                      subtitle: Text(
-                        'Version 1.2.0',
-                        style: AppTheme.englishStyle(
-                          fontSize: 14,
-                          color: subtitleColor,
-                        ),
-                      ),
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: Icon(
-                        Icons.book_outlined,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      title: Text(
-                        'Sources',
-                        style: AppTheme.englishStyle(
-                          fontSize: 16,
-                          color: textColor,
-                        ),
-                      ),
-                      subtitle: Text(
-                        'Hisnul Muslim, Sahih Bukhari, Sahih Muslim',
-                        style: AppTheme.englishStyle(
-                          fontSize: 14,
-                          color: subtitleColor,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 40),
-            ],
+            ),
           );
         },
       ),
@@ -464,10 +487,7 @@ class SettingsScreen extends StatelessWidget {
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Cancel',
-              style: AppTheme.englishStyle(
-                fontSize: 16,
-                color: Colors.grey,
-              ),
+              style: AppTheme.englishStyle(fontSize: 16, color: Colors.grey),
             ),
           ),
           ElevatedButton(

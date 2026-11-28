@@ -13,7 +13,7 @@ Built with Flutter. Sourced from the Quran & Sunnah.
 [![Flutter](https://img.shields.io/badge/Flutter-3.10+-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.10+-0175C2?logo=dart&logoColor=white)](https://dart.dev)
 [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Web-green)](https://daily-zikr-app.web.app)
-[![Version](https://img.shields.io/badge/Version-1.2.0-D4AF37)](https://github.com/Momin-Abdurrehman/Daily-Zikr/releases)
+[![Version](https://img.shields.io/badge/Version-2.0.1-D4AF37)](https://github.com/Momin-Abdurrehman/Daily-Zikr/releases)
 
 [**Live Web App**](https://daily-zikr-app.web.app)
 
@@ -68,7 +68,7 @@ The app respects your time and focuses on what matters: reading your adhkar, tra
 **Experience**
 - Light & Dark mode
 - Smart notifications (mobile)
-- Optimized mobile web rendering
+- Locally served web renderer
 - PWA support for offline access
 
 </td>
@@ -124,7 +124,7 @@ flutter run -d chrome
 flutter build apk --release
 
 # Build for Web & deploy
-flutter build web --release
+flutter build web --release --wasm --no-web-resources-cdn
 firebase deploy
 ```
 
@@ -132,7 +132,10 @@ firebase deploy
 
 ## Version History
 
-**v1.2.0** - Latest
+**v2.0.1** - Latest
+> Long Hadees entries expand in place, and the homepage scrollbar follows the right edge of the window.
+
+**v1.2.0**
 > Improved mobile UX, optimized web performance, refined header layouts, HTML renderer for mobile web, simplified splash screen.
 
 **v1.1.0**
