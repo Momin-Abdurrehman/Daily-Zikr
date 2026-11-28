@@ -2,7 +2,7 @@ import 'dart:js_interop';
 import 'package:flutter/foundation.dart';
 
 @JS('dailyZikrInstall')
-external _Install get _install;
+external _Install? get _install;
 
 extension type _Install(JSObject _) implements JSObject {
   external String mode();
@@ -14,7 +14,7 @@ extension type _Install(JSObject _) implements JSObject {
 
 ValueNotifier<int> _listen() {
   final changes = ValueNotifier(0);
-  _install.subscribe(
+  _install?.subscribe(
     (() {
       changes.value++;
     }).toJS,
@@ -23,11 +23,11 @@ ValueNotifier<int> _listen() {
 }
 
 final installChanges = _listen();
-String get installMode => _install.mode();
-bool get installDismissed => _install.dismissed();
-void dismissInstall() => _install.dismiss();
+String get installMode => _install?.mode() ?? '';
+bool get installDismissed => _install?.dismissed() ?? false;
+void dismissInstall() => _install?.dismiss();
 Future<void> promptInstall() async {
-  await _install.prompt().toDart;
+  await _install?.prompt().toDart;
 }
 
 @JS('performance.mark')
